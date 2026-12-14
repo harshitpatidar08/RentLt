@@ -1,5 +1,6 @@
 const User = require('../Models/user');
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 exports.registerUser = async (req, res) => {
     const { name, email, password } = req.body;
@@ -13,14 +14,14 @@ exports.registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, salt);
 
 
-        // Use lowercase 'newUser' so you don't overwrite the 'User' model
-        const newUser = new User({ name, email, hashedPassword });
+        
+        const newUser = new User({ name, email, password : hashedPassword });
         await newUser.save();
 
         const token = jwt.sign(
             { id: newUser._id, email: newUser.email },
             process.env.JWT_SECRET,
-            { expriresIn: " 7d" }
+            { expiresIn: "7d" }
         );
 
         res.cookie("token", token, {
@@ -29,7 +30,7 @@ exports.registerUser = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
 
-        // Send a response so Postman doesn't hang
+        
         return res.status(201).send('User registered successfully');
     } catch (err) {
         console.log(err);
@@ -41,7 +42,7 @@ exports.loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Use lowercase 'user' to match 'if (!user)' below
+        
         const user = await User.findOne({ email });
 
         if (!user) {
@@ -66,7 +67,7 @@ exports.loginUser = async (req, res) => {
         res.status(200).json({
             message: "Login successful",
             user: { id: user._id, fullName: user.fullName, email: user.email },
-            token, // useful for Postman testing
+            token, 
         });
     } catch (error) {
         res.status(500).json({ message: "Server error", error: error.message });

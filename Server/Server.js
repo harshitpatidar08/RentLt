@@ -18,11 +18,13 @@ app.use(express.urlencoded({ extended: true }));
 // IMPORT THE ROUTES
 
 const authRoutes = require('./Routes/auth');
-
+const productRoutes = require('./Routes/product');
 
 // USE ROUTES
 
 app.use('/auth', authRoutes);
+app.use('/product' , productRoutes);
+
 
 app.listen(PORT, () => {
     console.log(`server is listening on ${PORT}`);

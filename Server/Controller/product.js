@@ -46,24 +46,29 @@ exports.getSingleProduct = async (req, res) => {
 exports.updateProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
-    if (!product)
-      return res.status(404).json({ message: "product not found" });
-
-    if (product.owner.toString() != req.user.id) {
-      return res.status(403).json({ message: "not authorized to update this product" });
-
-      const { name, description, category, pricePerDay, images, isAvailable } = req.body;
-
-      const updateProduct = await Product.findByIdAndUpdate(req.params.id,
-        { name, description, category, pricePerDay, images, isAvailable },
-        { new: true, runValidators: true }
-      );
-      res.status(200).json({ message: "Product updated", product: updatedProduct });
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
     }
+
+    if (product.owner.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Not authorized to update this product" });
+    }
+
+    const { name, description, category, pricePerDay, images, isAvailable } = req.body;
+
+    const updatedProduct = await Product.findByIdAndUpdate(
+      req.params.id,
+      { name, description, category, pricePerDay, images, isAvailable },
+      { new: true, runValidators: true }
+    );
+
+    res.status(200).json({ message: "Product updated", product: updatedProduct });
   } catch (error) {
     res.status(400).json({ message: "Failed to update product", error: error.message });
   }
-}
+};
+
+
 
 exports.deleteProduct = async (req, res) => {
   try {

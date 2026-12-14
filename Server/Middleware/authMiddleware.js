@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 
-const protect = (req , res)=> {
+const protect = (req , res , next)=> {
     
     const token = req.cookies?.token;
 
@@ -17,6 +17,7 @@ const protect = (req , res)=> {
     req.user = decoded; // contains { id, email, iat, exp }
     next();
   } catch (error) {
+    console.log("JWT Error" ,error.message);
     return res.status(401).json({ message: "Not authorized, invalid or expired token" });
   }
 };
