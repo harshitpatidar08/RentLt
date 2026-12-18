@@ -19,11 +19,13 @@ app.use(express.urlencoded({ extended: true }));
 
 const authRoutes = require('./Routes/auth');
 const productRoutes = require('./Routes/product');
+const bookingRoutes = require('./Routes/booking');
 
 // USE ROUTES
 
 app.use('/auth', authRoutes);
 app.use('/product' , productRoutes);
+app.use('/booking' , bookingRoutes);
 
 
 app.listen(PORT, () => {
